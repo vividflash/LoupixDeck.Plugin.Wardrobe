@@ -1,4 +1,4 @@
-# Builds the plugin in Release and packs dist\<id>-<version>-<platform>.zip (e.g. wardrobe-1.0.0-any.zip,
+# Builds the plugin in Release and packs dist\<id>-<version>-<platform>.zip (e.g. wardrobe-1.0.1-any.zip,
 # the naming of the LoupixDeck plugin release workflow) plus a matching .sha256 file.
 # Platform "All" is packed as "any", as the plugin store expects.
 # Layout matches the LoupixDeck plugin release workflow: plugin.json plus every

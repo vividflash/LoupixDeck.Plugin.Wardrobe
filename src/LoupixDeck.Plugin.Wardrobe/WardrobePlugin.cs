@@ -22,7 +22,7 @@ public sealed class WardrobePlugin : LoupixPlugin, IPluginSettingsPage, IMenuCon
     {
         Id = "wardrobe",
         Name = "Wardrobe",
-        Version = new Version(1, 0, 0),
+        Version = new Version(1, 0, 1),
         // The SDK the plugin is built against; matches plugin.json "sdkVersion".
         SdkVersion = new Version(1, 36, 0),
         Author = "vividflash",

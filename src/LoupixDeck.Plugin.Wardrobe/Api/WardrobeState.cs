@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 
 namespace LoupixDeck.Plugin.Wardrobe.Api;
@@ -214,28 +215,69 @@ internal sealed record WardrobeSnapshot
 
     public bool IsConnected => Status == WardrobeStatus.Connected;
 
-    public Item? FindItem(string file) => Items.FirstOrDefault(i => Same(i.File, file));
+    public Item? FindItem(string file) => Lookup(ItemIndex, Items, i => i.File, file);
 
-    public Category? FindCategory(string id) => Categories.FirstOrDefault(c => Same(c.Id, id));
+    public Category? FindCategory(string id) => Lookup(CategoryIndex, Categories, c => c.Id, id);
 
     /// <summary>By id, else by name (id wins on a clash), like the API.</summary>
     public Preset? FindPreset(string idOrName) =>
-        Presets.FirstOrDefault(p => Same(p.Id, idOrName)) ?? Presets.FirstOrDefault(p => Same(p.Name, idOrName));
+        Lookup(PresetIdIndex, Presets, p => p.Id, idOrName) ?? Lookup(PresetNameIndex, Presets, p => p.Name, idOrName);
 
-    public Model? FindModel(string id) => Models.FirstOrDefault(m => Same(m.Id, id));
+    public Model? FindModel(string id) => Lookup(ModelIndex, Models, m => m.Id, id);
 
     /// <summary><paramref name="owner"/> empty or <c>head</c> = head expression.</summary>
     public Expression? FindExpression(string? owner, string file)
     {
         var o = string.IsNullOrEmpty(owner) ? Expression.HeadOwner : owner;
-        return Expressions.FirstOrDefault(x => Same(x.Owner, o) && Same(x.File, file));
+        return Lookup(ExpressionIndex, Expressions, x => ExpressionKey(x.Owner, x.File), ExpressionKey(o, file));
     }
 
     /// <summary>Worn count from the outfit (kept current by <c>outfit</c> events, unlike <see cref="Item.Worn"/>).</summary>
-    public int WornCount(string file) => Outfit.Items.Where(i => Same(i.File, file)).Sum(i => i.Count);
+    public int WornCount(string file) => Count(WornIndex, Outfit.Items, i => i.File, i => i.Count, file);
 
     /// <summary>Worn items in a category, from the outfit.</summary>
-    public int CategoryWornCount(string id) => Outfit.Items.Count(i => Same(i.Category, id));
+    public int CategoryWornCount(string id) => Count(CategoryWornIndex, Outfit.Items, i => i.Category, _ => 1, id);
+
+    // Lists are immutable and replaced on every update, so each list gets its index once,
+    // on its first lookup (keys render about once a second). First match wins, like a scan.
+    private static readonly ConditionalWeakTable<IReadOnlyList<Item>, Dictionary<string, Item>> ItemIndex = new();
+    private static readonly ConditionalWeakTable<IReadOnlyList<Category>, Dictionary<string, Category>> CategoryIndex = new();
+    private static readonly ConditionalWeakTable<IReadOnlyList<Preset>, Dictionary<string, Preset>> PresetIdIndex = new();
+    private static readonly ConditionalWeakTable<IReadOnlyList<Preset>, Dictionary<string, Preset>> PresetNameIndex = new();
+    private static readonly ConditionalWeakTable<IReadOnlyList<Model>, Dictionary<string, Model>> ModelIndex = new();
+    private static readonly ConditionalWeakTable<IReadOnlyList<Expression>, Dictionary<string, Expression>> ExpressionIndex = new();
+    private static readonly ConditionalWeakTable<IReadOnlyList<WornItem>, Dictionary<string, int>> WornIndex = new();
+    private static readonly ConditionalWeakTable<IReadOnlyList<WornItem>, Dictionary<string, int>> CategoryWornIndex = new();
+
+    private static string ExpressionKey(string owner, string file) => owner + "|" + file;
+
+    private static T? Lookup<T>(ConditionalWeakTable<IReadOnlyList<T>, Dictionary<string, T>> table,
+        IReadOnlyList<T> list, Func<T, string?> key, string? value) where T : class
+    {
+        if (value is null) return null;
+        var index = table.GetValue(list, l =>
+        {
+            var d = new Dictionary<string, T>(StringComparer.OrdinalIgnoreCase);
+            foreach (var x in l)
+                if (key(x) is { } k) d.TryAdd(k, x);
+            return d;
+        });
+        return index.TryGetValue(value, out var found) ? found : null;
+    }
+
+    private static int Count<T>(ConditionalWeakTable<IReadOnlyList<T>, Dictionary<string, int>> table,
+        IReadOnlyList<T> list, Func<T, string?> key, Func<T, int> amount, string? value)
+    {
+        if (value is null) return 0;
+        var index = table.GetValue(list, l =>
+        {
+            var d = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (var x in l)
+                if (key(x) is { } k) d[k] = d.GetValueOrDefault(k) + amount(x);
+            return d;
+        });
+        return index.GetValueOrDefault(value);
+    }
 
     public bool? GetSetting(string key) => Settings.TryGetValue(key, out var v) ? v : null;
 

@@ -1,7 +1,7 @@
 {
   "id": "wardrobe",
   "name": "Wardrobe",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "sdkVersion": "1.36.0",
   "entryAssembly": "LoupixDeck.Plugin.Wardrobe.dll",
   "platform": "All",
