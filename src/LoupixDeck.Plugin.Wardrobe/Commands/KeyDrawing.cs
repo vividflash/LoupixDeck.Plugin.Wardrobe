@@ -28,7 +28,6 @@ internal static class KeyDrawing
     internal const string Disconnected = "disconnected";
     internal const string Locked = "locked";
     internal const string Loading = "loading";
-    internal const string Star = "star";
     internal const string Outfit = "outfit";
 
     private const int CaptionHeight = 20;
@@ -77,10 +76,10 @@ internal static class KeyDrawing
 
     /// <summary>
     /// Icon at 5/8 of the key with the caption below (caption alone when there is no icon). Count badge (<c>x2</c>)
-    /// or star top right, a mark (<c>+</c>, <c>-</c>, <c>off</c>) and the busy dot top left, <c>?</c> for unknown.
+    /// top right, a mark (<c>off</c>) and the busy dot top left, <c>?</c> for unknown.
     /// </summary>
     internal static void Icon(IRenderCanvas canvas, byte[]? png, string caption, KeyLook look, int count = 0,
-        bool busy = false, string? mark = null, bool star = false, bool question = false)
+        bool busy = false, string? mark = null, bool question = false)
     {
         canvas.Clear(Background(look));
         var dim = look == KeyLook.Dim;
@@ -104,8 +103,6 @@ internal static class KeyDrawing
 
         if (question)
             canvas.DrawText("?", canvas.Width - 20, 2, 18, 18, DimText, 14f, TextHAlign.Center, TextVAlign.Middle);
-        else if (star && EmbeddedIcon(Star) is { } starPng)
-            canvas.DrawImage(starPng, canvas.Width - 20, 2, 18, 18);
         else if (count > 1)
             canvas.DrawText("x" + count, canvas.Width - 30, 2, 28, 18, color, 13f, TextHAlign.Right, TextVAlign.Middle, bold: true);
 

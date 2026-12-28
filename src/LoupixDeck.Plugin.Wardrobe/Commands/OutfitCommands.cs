@@ -13,7 +13,6 @@ internal static class SimpleCommands
     internal const string LockIn = WardrobeCommandBase.Prefix + "LockIn";
     internal const string Unlock = WardrobeCommandBase.Prefix + "Unlock";
     internal const string VtsConnect = WardrobeCommandBase.Prefix + "VtsConnect";
-    internal const string VtsAllowAgain = WardrobeCommandBase.Prefix + "VtsAllowAgain";
     internal const string ExpressionsOff = WardrobeCommandBase.Prefix + "ExpressionsOff";
     internal const string AppShow = WardrobeCommandBase.Prefix + "AppShow";
 
@@ -39,9 +38,6 @@ internal static class SimpleCommands
             ChangeKind.None, outfitKey: true);
         yield return Make("VtsConnect", "Connect to VTube Studio", "Connects Wardrobe to VTube Studio; lit while connected",
             "vts/connect", _ => "Connect VTS", ChangeKind.Connection, lit: s => s.Connection.State == Connection.Live);
-        yield return Make("VtsAllowAgain", "Allow again in VTube Studio",
-            "Asks VTube Studio again after it refused Wardrobe; amber while it needs a press",
-            "vts/allow-again", _ => "Allow again", ChangeKind.Connection, amber: s => s.Connection.State == Connection.Refused);
         yield return Make("ExpressionsOff", "Expressions off", "Turns off every head expression",
             "expressions/head/deactivate-all", _ => "Expressions off", ChangeKind.None);
         yield return Make("AppShow", "Show Wardrobe", "Shows the Wardrobe window", "app/show", _ => "Show Wardrobe",

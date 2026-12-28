@@ -86,36 +86,3 @@ internal sealed class PresetSlotCommand(WardrobeService service, IPluginHost hos
         KeyDrawing.Text(canvas, preset.Name, look, Busy(s));
     }
 }
-
-/// <summary>Saves the worn items as a preset with a typed name.</summary>
-internal sealed class PresetSaveCommand(WardrobeService service, IPluginHost host) : WardrobeCommandBase(service, host)
-{
-    public const string CommandName = Prefix + "PresetSave";
-
-    public override CommandDescriptor Descriptor { get; } = Describe("PresetSave", "Save current as preset",
-        "Saves the worn items as a preset; Overwrite true replaces a preset of the same name", "Name", "Overwrite");
-
-    internal override ChangeKind DependsOn => ChangeKind.None;
-
-    protected override async Task Run(CommandContext ctx)
-    {
-        var name = Param(ctx, 0);
-        if (Missing(ctx, name)) return;
-        var query = new Dictionary<string, string>
-        {
-            ["name"] = name,
-            ["overwrite"] = IsTrue(Param(ctx, 1)) ? "true" : "false",
-        };
-        await RunAction(ctx, "presets/save", query).ConfigureAwait(false);
-    }
-
-    internal static bool IsTrue(string value) =>
-        value.Equals("true", StringComparison.OrdinalIgnoreCase) || value.Equals("yes", StringComparison.OrdinalIgnoreCase)
-        || value == "1";
-
-    protected override void Render(CommandContext ctx, IRenderCanvas canvas, WardrobeSnapshot s)
-    {
-        var name = Param(ctx, 0);
-        KeyDrawing.Text(canvas, Localization.Tr("Save"), Look(s, false), second: name.Length > 0 ? name : "?");
-    }
-}

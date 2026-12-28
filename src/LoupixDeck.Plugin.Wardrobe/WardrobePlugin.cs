@@ -22,7 +22,7 @@ public sealed class WardrobePlugin : LoupixPlugin, IPluginSettingsPage, IMenuCon
     {
         Id = "wardrobe",
         Name = "Wardrobe",
-        Version = new Version(1, 0, 1),
+        Version = new Version(1, 1, 0),
         // The SDK the plugin is built against; matches plugin.json "sdkVersion".
         SdkVersion = new Version(1, 36, 0),
         Author = "vividflash",
@@ -51,10 +51,8 @@ public sealed class WardrobePlugin : LoupixPlugin, IPluginSettingsPage, IMenuCon
             new CategoryRemoveAllCommand(service, host),
             new PresetApplyCommand(service, host),
             new PresetSlotCommand(service, host),
-            new PresetSaveCommand(service, host),
             new ModelLoadCommand(service, host),
             .. ExpressionVerb.All.Select(v => new ExpressionCommand(v, service, host)),
-            .. SettingVerb.All.Select(v => new SettingCommand(v, service, host)),
         ];
         _appliedPort = WardrobeDiscovery.ReadPort(host.Settings);
         _appliedKey = WardrobeDiscovery.ReadKey(host.Settings);

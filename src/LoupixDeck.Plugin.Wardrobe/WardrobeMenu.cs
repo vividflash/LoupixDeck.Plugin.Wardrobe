@@ -4,7 +4,7 @@ using LoupixDeck.PluginSdk;
 
 namespace LoupixDeck.Plugin.Wardrobe;
 
-/// <summary>The live picker built from the snapshot: items, outfit, presets, models, expressions, settings.</summary>
+/// <summary>The live picker built from the snapshot: items, outfit, presets, models, expressions.</summary>
 internal static class WardrobeMenu
 {
     internal static IReadOnlyList<MenuNode> Build(WardrobeSnapshot s)
@@ -37,13 +37,9 @@ internal static class WardrobeMenu
             Folder("Models", [.. s.Models.Select(m =>
                 Leaf(ModelLabel(m), ModelLoadCommand.CommandName, ("Model", m.Id), translate: false))]),
             Folder("Expressions", ExpressionNodes(s)),
-            Folder("Settings", [.. s.Settings.Keys.Select(key => Folder(Localization.Tr(SettingLabels.Of(key)),
-                [.. SettingVerb.All.Select(v => Leaf(v.MenuLabel, WardrobeCommandBase.Prefix + v.Name, ("Setting", key)))],
-                translate: false))]),
             Folder("VTube Studio",
             [
                 Leaf("Connect", SimpleCommands.VtsConnect),
-                Leaf("Allow again", SimpleCommands.VtsAllowAgain),
             ]),
             Leaf("Show Wardrobe", SimpleCommands.AppShow),
         ];
@@ -82,7 +78,6 @@ internal static class WardrobeMenu
             Leaf("Toggle", WardrobeCommandBase.Prefix + ExpressionVerb.Toggle.Name, ("Owner", Expression.HeadOwner), ("File", x.File)),
             Leaf("On", WardrobeCommandBase.Prefix + ExpressionVerb.On.Name, ("File", x.File)),
             Leaf("Off", WardrobeCommandBase.Prefix + ExpressionVerb.Off.Name, ("File", x.File)),
-            Leaf("Favorite", WardrobeCommandBase.Prefix + ExpressionVerb.FavoriteToggle.Name, ("Owner", Expression.HeadOwner), ("File", x.File)),
         ], translate: false));
 
         var nodes = new List<MenuNode>
@@ -96,7 +91,6 @@ internal static class WardrobeMenu
             nodes.Add(Folder(ownerName, [.. owner.Select(x => Folder(x.Name,
             [
                 Leaf("Toggle", WardrobeCommandBase.Prefix + ExpressionVerb.Toggle.Name, ("Owner", x.Owner), ("File", x.File)),
-                Leaf("Favorite", WardrobeCommandBase.Prefix + ExpressionVerb.FavoriteToggle.Name, ("Owner", x.Owner), ("File", x.File)),
             ], translate: false))], translate: false));
         }
         return nodes;
